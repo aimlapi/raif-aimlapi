@@ -2,7 +2,7 @@
 
 # Credential configuration and checks for the smoke runner. Provider dispatch is keyed by
 # Raif::ModelManifest::Entry#provider_name ("anthropic", "open_ai", "bedrock", "open_router",
-# "google", "x_ai", "mistral") since callers already have the entry, rather than re-deriving a provider
+# "google", "x_ai", "mistral", "aimlapi") since callers already have the entry, rather than re-deriving a provider
 # from a model key regex.
 #
 # Only references Raif.config and Aws inside method bodies, so it loads standalone; calling the
@@ -47,6 +47,11 @@ module Smoke
         Raif.config.mistral_api_key = ENV["MISTRAL_API_KEY"]
       end
 
+      if ENV["AIMLAPI_API_KEY"].present? || ENV["AIML_API_KEY"].present?
+        Raif.config.aimlapi_models_enabled = true
+        Raif.config.aimlapi_api_key = ENV["AIMLAPI_API_KEY"].presence || ENV["AIML_API_KEY"]
+      end
+
       # Avoid metadata service timeouts in local environments that do not expose IMDS.
       ENV["AWS_EC2_METADATA_DISABLED"] ||= "true"
       Raif.config.bedrock_models_enabled = true
@@ -70,6 +75,8 @@ module Smoke
         ENV["XAI_API_KEY"].blank? && ENV["X_AI_API_KEY"].blank?
       when "mistral"
         ENV["MISTRAL_API_KEY"].blank?
+      when "aimlapi"
+        ENV["AIMLAPI_API_KEY"].blank? && ENV["AIML_API_KEY"].blank?
       else
         false
       end
@@ -91,6 +98,8 @@ module Smoke
         "Set XAI_API_KEY (or X_AI_API_KEY)."
       when "mistral"
         "Set MISTRAL_API_KEY."
+      when "aimlapi"
+        "Set AIMLAPI_API_KEY (or AIML_API_KEY)."
       else
         "Configure credentials for this provider."
       end

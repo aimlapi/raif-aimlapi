@@ -20,7 +20,8 @@ module Raif
       "open_router" => "Raif::Llms::OpenRouter",
       "x_ai" => "Raif::Llms::XAi",
       "google" => "Raif::Llms::Google",
-      "mistral" => "Raif::Llms::Mistral"
+      "mistral" => "Raif::Llms::Mistral",
+      "aimlapi" => "Raif::Llms::Aimlapi"
     }.freeze
 
     BEDROCK_ADAPTERS = { mantle: "Raif::Llms::BedrockMantle" }.freeze
@@ -51,7 +52,8 @@ module Raif
       "Raif::Llms::OpenRouter",
       "Raif::Llms::XAi",
       "Raif::Llms::Google",
-      "Raif::Llms::Mistral"
+      "Raif::Llms::Mistral",
+      "Raif::Llms::Aimlapi"
     ].freeze
 
     SMOKE_CAPABILITY_KEYS = %i[
@@ -108,7 +110,9 @@ module Raif
       # Native JSON schema support; includes Google::BatchInference
       "Raif::Llms::Google" => { "temperature" => true, "structured_outputs" => true, "batch_inference" => true },
       # Responses API with native JSON schemas; Mistral's batch API does not accept /v1/responses
-      "Raif::Llms::Mistral" => { "temperature" => true, "structured_outputs" => true, "batch_inference" => false }
+      "Raif::Llms::Mistral" => { "temperature" => true, "structured_outputs" => true, "batch_inference" => false },
+      # OpenAI-compatible Chat Completions; no batch adapter
+      "Raif::Llms::Aimlapi" => { "temperature" => true, "structured_outputs" => true, "batch_inference" => false }
     }.freeze
 
     Entry = Struct.new(

@@ -8,6 +8,7 @@ RSpec.describe "Admin::Config", type: :feature do
       allow(Raif.config).to receive(:open_ai_api_key).and_return("oai-key-1234567890abcdef")
       allow(Raif.config).to receive(:anthropic_api_key).and_return("an-key-1234567890abcdef")
       allow(Raif.config).to receive(:mistral_api_key).and_return("mi-key-1234567890abcdef")
+      allow(Raif.config).to receive(:aimlapi_api_key).and_return("am-key-1234567890abcdef")
       allow(Raif.config).to receive(:x_ai_api_key).and_return("xa-key-1234567890abcdef")
       allow(Raif.config).to receive(:archive_partition_column).and_return(:account_id)
       allow(Raif.config).to receive(:llm_reasoning_effort_defaults).and_return({ google_gemini_4_carbon: :low })
@@ -29,6 +30,9 @@ RSpec.describe "Admin::Config", type: :feature do
       expect(page).not_to have_content("mi-key-1234567890abcdef")
       expect(page).to have_content("mistral_models_enabled")
       expect(page).to have_content("x_ai_models_enabled")
+      expect(page).to have_content("am-ke********************")
+      expect(page).not_to have_content("am-key-1234567890abcdef")
+      expect(page).to have_content("aimlapi_models_enabled")
 
       # Partition settings surface so operators can verify tenant isolation
       # before enabling archival

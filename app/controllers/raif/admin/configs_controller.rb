@@ -14,6 +14,8 @@ module Raif
       def build_config_settings
         [
           { key: "agent_types", value: format_array(@config.agent_types.to_a) },
+          { key: "aimlapi_api_key", value: mask_sensitive_value(@config.aimlapi_api_key) },
+          { key: "aimlapi_models_enabled", value: @config.aimlapi_models_enabled },
           { key: "anthropic_api_key", value: mask_sensitive_value(@config.anthropic_api_key) },
           { key: "anthropic_models_enabled", value: @config.anthropic_models_enabled },
           { key: "archive_enabled", value: @config.archive_enabled },

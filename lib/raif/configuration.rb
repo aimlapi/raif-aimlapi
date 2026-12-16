@@ -11,6 +11,8 @@ module Raif
     attr_accessor :agent_stalled_turn_resume_after,
       :agent_turn_job_queue,
       :agent_types,
+      :aimlapi_api_key,
+      :aimlapi_models_enabled,
       :anthropic_api_key,
       :archive_enabled,
       :archive_partition_column,
@@ -110,6 +112,9 @@ module Raif
       # class can override it with `self.turn_job_queue = :name`.
       @agent_turn_job_queue = nil
       @agent_types = Set.new(["Raif::Agents::NativeToolCallingAgent"])
+      aimlapi_api_key = ENV["AIMLAPI_API_KEY"].presence || ENV["AIML_API_KEY"]
+      @aimlapi_api_key = default_disable_llm_api_requests? ? "placeholder-aimlapi-api-key" : aimlapi_api_key
+      @aimlapi_models_enabled = @aimlapi_api_key.present?
       @anthropic_api_key = default_disable_llm_api_requests? ? "placeholder-anthropic-api-key" : ENV["ANTHROPIC_API_KEY"]
       @anthropic_message_batches_beta_header = "message-batches-2024-09-24"
       @bedrock_models_enabled = false
@@ -510,6 +515,11 @@ module Raif
       if google_embedding_models_enabled && google_api_key.blank?
         raise Raif::Errors::InvalidConfigError,
           "Raif.config.google_api_key is required when Raif.config.google_embedding_models_enabled is true. Set it via Raif.config.google_api_key or ENV['GOOGLE_API_KEY']" # rubocop:disable Layout/LineLength
+      end
+
+      if aimlapi_models_enabled && aimlapi_api_key.blank?
+        raise Raif::Errors::InvalidConfigError,
+          "Raif.config.aimlapi_api_key is required when Raif.config.aimlapi_models_enabled is true. Set it via Raif.config.aimlapi_api_key or ENV['AIMLAPI_API_KEY']" # rubocop:disable Layout/LineLength
       end
 
       if mistral_models_enabled && mistral_api_key.blank?

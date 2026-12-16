@@ -47,6 +47,48 @@ RSpec.describe Raif::Configuration do
     end
   end
 
+  describe "AI/ML API settings" do
+    def config_with_env(aimlapi_api_key: nil, aiml_api_key: nil)
+      allow_any_instance_of(described_class).to receive(:default_disable_llm_api_requests?).and_return(false)
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with("AIMLAPI_API_KEY").and_return(aimlapi_api_key)
+      allow(ENV).to receive(:[]).with("AIML_API_KEY").and_return(aiml_api_key)
+      described_class.new
+    end
+
+    it "enables AI/ML API models from AIMLAPI_API_KEY" do
+      config = config_with_env(aimlapi_api_key: "aimlapi-key")
+
+      expect(config.aimlapi_api_key).to eq("aimlapi-key")
+      expect(config.aimlapi_models_enabled).to be(true)
+    end
+
+    it "falls back to AIML_API_KEY" do
+      config = config_with_env(aiml_api_key: "aiml-key")
+
+      expect(config.aimlapi_api_key).to eq("aiml-key")
+      expect(config.aimlapi_models_enabled).to be(true)
+    end
+
+    it "leaves AI/ML API models disabled without a key and keeps the default model" do
+      config = config_with_env
+
+      expect(config.aimlapi_models_enabled).to be(false)
+      expect(config.default_llm_model_key).not_to start_with("aimlapi_")
+    end
+
+    it "uses a placeholder key in the test environment" do
+      expect(described_class.new.aimlapi_api_key).to eq("placeholder-aimlapi-api-key")
+    end
+
+    it "requires a key when AI/ML API models are enabled" do
+      config = config_with_env
+      config.aimlapi_models_enabled = true
+
+      expect { config.validate! }.to raise_error(Raif::Errors::InvalidConfigError, /aimlapi_api_key is required/)
+    end
+  end
+
   describe "Mistral settings" do
     def config_with_env(mistral_api_key)
       allow_any_instance_of(described_class).to receive(:default_disable_llm_api_requests?).and_return(false)

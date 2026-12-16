@@ -37,4 +37,23 @@ RSpec.describe Smoke::Credentials do
       expect(described_class.instructions_for(entry.provider_name)).to eq("Set MISTRAL_API_KEY.")
     end
   end
+
+  context "aimlapi_gpt_5_4_mini" do
+    let(:entry){ Raif.model_manifest.llm_entries.find { |model| model.key == :aimlapi_gpt_5_4_mini } }
+
+    before { allow(ENV).to receive(:[]).and_call_original }
+
+    it "runs with AIMLAPI_API_KEY" do
+      allow(ENV).to receive(:[]).with("AIMLAPI_API_KEY").and_return("aimlapi-key")
+      allow(ENV).to receive(:[]).with("AIML_API_KEY").and_return(nil)
+      expect(described_class.missing_for?(entry.provider_name)).to be(false)
+    end
+
+    it "skips with setup instructions when neither key is set" do
+      allow(ENV).to receive(:[]).with("AIMLAPI_API_KEY").and_return(nil)
+      allow(ENV).to receive(:[]).with("AIML_API_KEY").and_return(nil)
+      expect(described_class.missing_for?(entry.provider_name)).to be(true)
+      expect(described_class.instructions_for(entry.provider_name)).to eq("Set AIMLAPI_API_KEY (or AIML_API_KEY).")
+    end
+  end
 end

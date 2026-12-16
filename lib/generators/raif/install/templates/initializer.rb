@@ -95,6 +95,12 @@ Raif.configure do |config|
   # Whether Google embedding models are enabled. Defaults to false
   # config.google_embedding_models_enabled = false
 
+  # Your AI/ML API key. Defaults to ENV["AIMLAPI_API_KEY"].presence || ENV["AIML_API_KEY"]
+  # config.aimlapi_api_key = ENV["AIMLAPI_API_KEY"]
+
+  # Whether AI/ML API models are enabled.
+  # config.aimlapi_models_enabled = ENV["AIMLAPI_API_KEY"].present?
+
   # Your Mistral API key. Defaults to ENV["MISTRAL_API_KEY"]
   # config.mistral_api_key = ENV["MISTRAL_API_KEY"]
 

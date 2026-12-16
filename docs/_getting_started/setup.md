@@ -37,7 +37,7 @@ rails db:migrate
 
 # Configuring LLM Providers & API Keys
 
-You **must configure at least one API key** for an LLM provider ([OpenAI](#openai), [Anthropic](#anthropic), [AWS Bedrock](#aws-bedrock), [OpenRouter](#openrouter), [Google AI](#google-ai), [xAI](#xai), [Mistral](#mistral)). 
+You **must configure at least one API key** for an LLM provider ([OpenAI](#openai), [Anthropic](#anthropic), [AWS Bedrock](#aws-bedrock), [OpenRouter](#openrouter), [Google AI](#google-ai), [xAI](#xai), [Mistral](#mistral), [AI/ML API](#aiml-api)). 
 
 By default, the initializer will load them from environment variables (e.g. `ENV["OPENAI_API_KEY"]`, `ENV["ANTHROPIC_API_KEY"]`, `ENV["OPEN_ROUTER_API_KEY"]`, `ENV["GOOGLE_AI_API_KEY"]`, `ENV["XAI_API_KEY"]`, `ENV["MISTRAL_API_KEY"]`). Alternatively, you can set them directly in `config/initializers/raif.rb`.
 
@@ -197,6 +197,22 @@ Every request sends `store: false`, so Mistral is never asked to keep a response
 Mistral's API reaches only the models your Mistral plan includes. A model outside your plan fails with a 403 (forbidden) client error. Mistral models are also available through [OpenRouter](#openrouter) under `open_router_mistral_*` keys.
 
 The Mistral models Raif ships are defined in [`mistral.rb`](https://github.com/CultivateLabs/raif/blob/main/lib/raif/model_manifest/definitions/mistral.rb).
+
+## AI/ML API
+
+[AI/ML API](https://aimlapi.com/){:target="_blank"} serves models from OpenAI, Anthropic, Google, DeepSeek and other vendors through one OpenAI-compatible Chat Completions API at `https://api.aimlapi.com/v1`. Setting `AIMLAPI_API_KEY` (or `AIML_API_KEY`) enables it. Keys are created at [aimlapi.com/app/keys](https://aimlapi.com/app/keys){:target="_blank"}. If AI/ML API is your only provider, also set `default_llm_model_key` (or `RAIF_DEFAULT_LLM_MODEL_KEY`) to an AI/ML API key, as in the example.
+
+```ruby
+Raif.configure do |config|
+  config.aimlapi_models_enabled = true
+  config.aimlapi_api_key = ENV["AIMLAPI_API_KEY"]
+  config.default_llm_model_key = "aimlapi_gpt_5_4_mini"
+end
+```
+
+The adapter supports streaming, developer-managed tools, JSON responses (with a schema where the model supports structured outputs) and image inputs. It does not support [batch inference](../learn_more/task_batching) or [provider-managed tools](../key_raif_concepts/model_tools#provider-managed-tools). The base URL is fixed, so the API key is only sent to `api.aimlapi.com`.
+
+See [Adding LLM Models](../learn_more/customization#adding-llm-models) to register other models from the [AI/ML API catalog](https://api.aimlapi.com/v1/models){:target="_blank"} with `Raif::Llms::Aimlapi`. The AI/ML API models Raif ships are defined in [`aimlapi.rb`](https://github.com/CultivateLabs/raif/blob/main/lib/raif/model_manifest/definitions/aimlapi.rb).
 
 ## Embedding Models
 
